@@ -424,7 +424,7 @@ details p{margin-top:10px;font-size:16px;line-height:1.5;color:var(--grey);max-w
 /* ================= CONFIG ================= */
 const CONFIG = {
   ca: "",                       // empty = "posted here and on X at launch"
-  x: "https://x.com/",
+  x: "https://x.com/Deadlinedotmove",
   site: "",
   dexscreener: "",
   roundHours: 3,
@@ -647,7 +647,7 @@ function showCard(w) {
   img.src = `/api/card?w=${encodeURIComponent(w)}`;
   const site = CONFIG.site || location.origin;
   const text = "Moved before the deadline. Satoshi can't. You can. $DEADLINE";
-  $("postX").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${site}/m/${w}`)}`;
+  $("postX").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${site}/m/${w}`)}&via=Deadlinedotmove`;
 }
 $("cardForm").onsubmit = e => {
   e.preventDefault();
@@ -655,7 +655,7 @@ $("cardForm").onsubmit = e => {
   if (!base58.test(w)) return toast("That doesn't look like a Solana wallet.");
   showCard(w);
 };
-$("postX").href = `https://x.com/intent/post?text=${encodeURIComponent("Satoshi can't move his coins. You can. Move it or lose it. $DEADLINE")}&url=${encodeURIComponent(CONFIG.site || location.origin)}`;
+$("postX").href = `https://x.com/intent/post?text=${encodeURIComponent("Satoshi can't move his coins. You can. Move it or lose it. $DEADLINE")}&url=${encodeURIComponent(CONFIG.site || location.origin)}&via=Deadlinedotmove`;
 
 /* ---------- token links ---------- */
 (function links() {

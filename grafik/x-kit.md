@@ -3,7 +3,7 @@
 ## Namn, handle, domän
 - Nuvarande: DEADLINE ($DEADLINE) – Move it or lose it.
 - Alternativ: MOVED ($MOVED) – Satoshi never moved. Did you? · CUTOFF ($CUTOFF) – Move before the cutoff. · AWAKE ($AWAKE) – Satoshi's asleep. You're not.
-- Handle: @MoveOrLoseIt · @DeadlineMove · @usedeadline · @DeadlineSol
+- Handle: @Deadlinedotmove (valt)
 - Domän: deadline.trade · moveitorloseit.fun · movedeadline.fun · deadlinemove.fun · movebeforezero.fun
 - Visningsnamn: DEADLINE
 

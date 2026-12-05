@@ -1,7 +1,7 @@
 Kategori: Holder-belöning (egen kategori, närmast köpmotor)
 Tagline: Move it or lose it.
 Plattform: pump.fun
-CA: fylls i vid launch   Domän: väljs   X: väljs
+CA: fylls i vid launch   Domän: väljs   X: @Deadlinedotmove (x.com/Deadlinedotmove)
 
 # DEADLINE ($DEADLINE)
 
