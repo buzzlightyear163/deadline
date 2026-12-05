@@ -23,7 +23,7 @@ Var 3:e timme slår klockan noll. De som tryckt Move delar rundans creator fees 
 
 ## Fyll i vid launch (Claude gör det)
 1. `ca` i `CONFIG` i `index.html` **och** i `CFG` i `api/_lib.js`.
-2. `x`, `site`, `payoutWallet` på samma ställen. `SITE` i `api/card.js` = domänen.
+2. `x`, `site` på samma ställen (payout-wallet: 6fe2oBmFJ9mnSmVwou6CnkqeGvdJcUiwGBenGZZD5Dce). `SITE` i `api/card.js` = domänen.
 3. `og:image`/`twitter:image` i `index.html` → absolut adress (`https://<domän>/og.png`).
 4. När coinen är live: öppna `/admin.html`, klistra in admin-nyckeln och tryck **Start the clock**. Runda #1 börjar då.
 

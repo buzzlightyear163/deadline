@@ -39,7 +39,7 @@ export const CFG = {
   roundHours: 3,
   minHold: 100000,        // $DEADLINE needed to Move
   split: { movers: 80, ops: 20 },
-  payoutWallet: "",       // public wallet the first rounds are paid from
+  payoutWallet: "6fe2oBmFJ9mnSmVwou6CnkqeGvdJcUiwGBenGZZD5Dce", // public wallet the first rounds are paid from
   rpc: process.env.RPC_URL || "https://solana-rpc.publicnode.com",
 };
 /* ================================================= */
