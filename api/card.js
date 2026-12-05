@@ -3,7 +3,7 @@ import { ImageResponse } from "@vercel/og";
 
 export const config = { runtime: "edge" };
 
-const SITE = "deadline"; // shown bottom-right; set to the domain at launch
+const SITE = "deadline-omega-ruby.vercel.app"; // shown bottom-right; switch to the domain at launch
 const R_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const R_TOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const ROUND_MS = 3 * 3600e3;

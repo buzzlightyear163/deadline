@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Move it or lose it.",
   "dependencies": {
-    "@solana/web3.js": "^1.98.0",
+    "@noble/curves": "^2.4.0",
     "@vercel/og": "^0.6.8"
   }
 }

@@ -1,6 +1,37 @@
 // Shared helpers for the DEADLINE API (files starting with _ are not endpoints).
-import { PublicKey } from "@solana/web3.js";
+import { ed25519 } from "@noble/curves/ed25519.js";
 import crypto from "node:crypto";
+
+/* ---------- tiny Solana key helpers (no web3.js: it breaks on Vercel's Node runtime) ---------- */
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+export function b58decode(str) {
+  let n = 0n;
+  for (const ch of str) { const i = B58.indexOf(ch); if (i < 0) throw new Error("bad base58"); n = n * 58n + BigInt(i); }
+  const bytes = [];
+  while (n > 0n) { bytes.unshift(Number(n % 256n)); n /= 256n; }
+  for (const ch of str) { if (ch === "1") bytes.unshift(0); else break; }
+  return Buffer.from(bytes);
+}
+export function b58encode(buf) {
+  let n = BigInt("0x" + (Buffer.from(buf).toString("hex") || "0"));
+  let out = "";
+  while (n > 0n) { out = B58[Number(n % 58n)] + out; n /= 58n; }
+  for (const b of buf) { if (b === 0) out = "1" + out; else break; }
+  return out;
+}
+const onCurve = bytes => { try { ed25519.Point.fromBytes(Uint8Array.from(bytes)); return true; } catch { return false; } };
+const key32 = s => { const b = b58decode(s); if (b.length !== 32) throw new Error("bad key"); return b; };
+function findPda(seeds, programId) {
+  const prog = key32(programId);
+  for (let bump = 255; bump >= 0; bump--) {
+    const h = crypto.createHash("sha256");
+    for (const s of seeds) h.update(s);
+    h.update(Buffer.from([bump])); h.update(prog); h.update("ProgramDerivedAddress");
+    const out = h.digest();
+    if (!onCurve(out)) return b58encode(out);
+  }
+  throw new Error("no PDA");
+}
 
 /* ================= SERVER CONFIG ================= */
 export const CFG = {
@@ -71,12 +102,12 @@ export function moveMessage(wallet, n, endIso) {
 }
 export function verifySig(wallet, message, sigB64) {
   try {
-    const pub = new PublicKey(wallet).toBuffer();
+    const pub = key32(wallet);
     const key = crypto.createPublicKey({ key: Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), pub]), format: "der", type: "spki" });
     return crypto.verify(null, Buffer.from(message, "utf8"), key, Buffer.from(sigB64, "base64"));
   } catch { return false; }
 }
-export const validWallet = w => { try { return PublicKey.isOnCurve(new PublicKey(w).toBytes()); } catch { return false; } };
+export const validWallet = w => { try { return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w) && onCurve(key32(w)); } catch { return false; } };
 
 /* ---------- Solana RPC (no API key needed) ---------- */
 export async function rpc(method, params, tries = 3) {
@@ -95,8 +126,8 @@ export async function rpc(method, params, tries = 3) {
 
 // Associated token accounts for a wallet (classic Token + Token-2022, pump.fun uses Token-2022).
 export function ataFor(owner) {
-  const o = new PublicKey(owner), m = new PublicKey(CFG.ca), p = new PublicKey(ATA_PROGRAM);
-  return [TOKEN, TOKEN22].map(t => PublicKey.findProgramAddressSync([o.toBuffer(), new PublicKey(t).toBuffer(), m.toBuffer()], p)[0].toBase58());
+  const o = key32(owner), m = key32(CFG.ca);
+  return [TOKEN, TOKEN22].map(t => findPda([o, key32(t), m], ATA_PROGRAM));
 }
 
 // Balances for many wallets: { wallet: { bal, acc } }. Reads token accounts directly (getMultipleAccounts).
