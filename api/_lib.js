@@ -35,7 +35,7 @@ function findPda(seeds, programId) {
 
 /* ================= SERVER CONFIG ================= */
 export const CFG = {
-  ca: "",                 // $DEADLINE mint. Fill at launch (same as CONFIG.ca in index.html)
+  ca: "GVE41nq9KFxzZ9c9SB54Y5EPnxqegnESsqnasr1Vpump", // $DEADLINE mint (same as CONFIG.ca in index.html)
   roundHours: 3,
   minHold: 100000,        // $DEADLINE needed to Move
   split: { movers: 80, ops: 20 },

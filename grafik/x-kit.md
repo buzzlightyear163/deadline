@@ -37,7 +37,7 @@ Move before zero: [länk]
 
 Svar 1 – CA (105/280):
 ```text
-CA: [CA]
+CA: GVE41nq9KFxzZ9c9SB54Y5EPnxqegnESsqnasr1Vpump
 
 This is the only CA. Hold 100K, press Move before zero.
 ```
@@ -61,7 +61,7 @@ Missed the first deadline? The next one is under 3 hours away.
 
 Hold 100K $DEADLINE, press Move before zero, split the round's fees. No transaction, just a signature.
 
-CA: [CA]
+CA: GVE41nq9KFxzZ9c9SB54Y5EPnxqegnESsqnasr1Vpump
 [länk]
 ```
 2. Dag 1–2 – regeln om lägsta saldo (253/280). Bild: skärmdump av "Lowest balance counts" eller rundloggen.
