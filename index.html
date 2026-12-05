@@ -13,13 +13,13 @@
 <meta name="theme-color" content="#E2231A">
 <link rel="icon" href="/fav.png">
 <link rel="apple-touch-icon" href="/fav.png">
-<link rel="preload" href="fonts/inter-tight-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-tight-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter Tight";font-weight:800;font-display:swap;src:url(fonts/inter-tight-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter Tight";font-weight:900;font-display:swap;src:url(fonts/inter-tight-latin-900-normal.woff2) format("woff2")}
-@font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Plex Mono";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(/fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:800;font-display:swap;src:url(/fonts/inter-tight-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:900;font-display:swap;src:url(/fonts/inter-tight-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plex Mono";font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
 
 :root{
   --field:#E2231A;      /* the deadline red */
@@ -376,7 +376,7 @@ details p{margin-top:10px;font-size:16px;line-height:1.5;color:var(--grey);max-w
       <form class="field-row" id="cardForm"><input id="cardInput" placeholder="Paste a Solana wallet" autocomplete="off" spellcheck="false"><button>Show card</button></form>
       <a class="post" id="postX" href="#" target="_blank" rel="noopener">Post on X <svg width="18" height="12" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M0 10h26M18 2l8 8-8 8"/></svg></a>
     </div>
-    <img class="cardimg" id="cardImg" src="grafik/card-sample.png" alt="Share card: Moved before the deadline, Round #12, +4,210 $DEADLINE">
+    <img class="cardimg" id="cardImg" src="/grafik/card-sample.png" alt="Share card: Moved before the deadline, Round #12, +4,210 $DEADLINE">
   </div>
 </section>
 
@@ -622,11 +622,11 @@ $("move").onclick = async () => {
 /* ---------- share card ---------- */
 function showCard(w) {
   const img = $("cardImg");
-  img.onerror = () => { img.onerror = null; img.src = "grafik/card-sample.png"; };
+  img.onerror = () => { img.onerror = null; img.src = "/grafik/card-sample.png"; };
   img.src = `/api/card?w=${encodeURIComponent(w)}&t=${Math.floor(Date.now() / 60e3)}`;
   const site = CONFIG.site || location.origin;
   const text = "Moved before the deadline. Satoshi can't. You can. $DEADLINE";
-  $("postX").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${site}/?w=${w}`)}`;
+  $("postX").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${site}/m/${w}`)}`;
 }
 $("cardForm").onsubmit = e => {
   e.preventDefault();
@@ -659,7 +659,7 @@ $("postX").href = `https://x.com/intent/post?text=${encodeURIComponent("Satoshi 
 })();
 
 /* ---------- boot ---------- */
-const qw = new URLSearchParams(location.search).get("w");
+const qw = new URLSearchParams(location.search).get("w") || (location.pathname.match(/^\/m\/([1-9A-HJ-NP-Za-km-z]{32,44})/) || [])[1];
 if (qw && base58.test(qw)) {
   $("cardInput").value = qw; showCard(qw);
   setTimeout(() => $("card").scrollIntoView(), 300);

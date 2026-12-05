@@ -1,4 +1,4 @@
-// /?w=wallet is rewritten here: the same page, but X sees that wallet's card as the preview image.
+// /m/<wallet> is rewritten here: the same page, but X sees that wallet's card as the preview image.
 export default async function handler(req, res) {
   const host = req.headers["x-forwarded-host"] || req.headers.host;
   const origin = `https://${host}`;

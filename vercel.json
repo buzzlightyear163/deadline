@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/", "has": [{ "type": "query", "key": "w" }], "destination": "/api/share" }
+    { "source": "/m/:w", "destination": "/api/share?w=:w" }
   ],
   "headers": [
     { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }

@@ -15,7 +15,7 @@ Var 3:e timme slår klockan noll. De som tryckt Move delar rundans creator fees 
 - Move: wallet signerar ett meddelande (Phantom, Solflare, Backpack). Ingen transaktion. Servern kontrollerar signaturen (ed25519), att rundan stämmer, och att walleten har minst 100K $DEADLINE.
 - Vikt = lägsta saldo mellan Move och deadline. Saldot läses varje minut när sajten används, och när rundan stängs gås kontots egna transaktioner igenom fram till deadline.
 - Stapeln moved/frozen: andel av holder-supply (supply minus poolen) som har flyttat.
-- Rundloggen, delningskortet (`/?w=<wallet>` och `/api/card?w=`), och adminsidan.
+- Rundloggen, delningskortet (`/m/<wallet>` för X-delning med kortet som förhandsbild, `/?w=<wallet>` visar kortet på sidan, `/api/card?w=` är bilden), och adminsidan.
 
 **Uppskattat (märkt "est."):** live-potten under rundan = rundans volym (GeckoTerminal) × pump.fun:s creator fee (0,30 % på kurvan, 0,05–0,95 % på PumpSwap beroende på market cap). Exakt belopp och tx kommer i loggen efter noll.
 
@@ -39,7 +39,7 @@ Var 3:e timme slår klockan noll. De som tryckt Move delar rundans creator fees 
 - `api/move.js` – tar emot signerade Moves.
 - `api/admin.js` – starta klockan, stäng rundor, spara utbetalningar (kräver `ADMIN_KEY`).
 - `api/card.js` – delningskortet 1200×630 (edge, @vercel/og).
-- `api/share.js` – `/?w=` skrivs om hit så att X visar walletens kort som förhandsbild.
+- `api/share.js` – `/m/<wallet>` skrivs om hit så att X visar walletens kort som förhandsbild.
 - Lagring: Upstash Redis via Vercel (`KV_REST_API_URL`, `KV_REST_API_TOKEN`).
 - RPC: `solana-rpc.publicnode.com` utan nyckel. Saldon läses från walletens tokenkonton (Token + Token-2022). Sätt `RPC_URL` (t.ex. Helius) om publicnode börjar strula.
 - Vercel: Framework **Other**, ingen build.
