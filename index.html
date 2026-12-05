@@ -468,7 +468,8 @@ function tick() {
   $("hh").textContent = pad(h); $("mm").textContent = pad(m); $("ss").textContent = pad(s);
   $("field").classList.toggle("final", left < 10 * 60e3);     // last 10 minutes: the poster goes black
   document.title = `${pad(h)}:${pad(m)}:${pad(s)} · DEADLINE`;
-  if (S.live && left === 0 && !S.loading && now - (tick.rolled || 0) > 8000) { tick.rolled = now; setTimeout(load, 1500); }
+  // Zero: roll to the next round right here (the cadence is fixed), then refresh the numbers.
+  if (S.live && left === 0) { S.end += ROUND; S.round += 1; S.me = null; labels(); renderMe(); setTimeout(load, 4000); }
 }
 function fit() {
   const d = $("digits"), P = d.parentElement, cs = getComputedStyle(P);
@@ -485,21 +486,36 @@ async function load() {
   S.loading = true;
   let d = null;
   try {
-    const r = await fetch("/api/state" + (S.wallet ? `?w=${S.wallet}` : ""), { cache: "no-store" });
+    const r = await fetch("/api/state");
     if (r.ok) d = await r.json();
   } catch {}
   S.loading = false;
+  const prev = S.round;
   render(d && d.live ? d : null);
+  if (S.live && S.wallet && (prev !== S.round || !S.me)) loadMe();
+}
+// Only for a connected wallet: on connect, after Move, and when the round turns over.
+async function loadMe() {
+  if (!S.wallet || !S.live) return renderMe();
+  try {
+    const r = await fetch(`/api/me?w=${S.wallet}`, { cache: "no-store" });
+    if (r.ok) { const m = await r.json(); if (!m.round || m.round === S.round) S.me = m; }
+  } catch {}
+  renderMe();
 }
 
-function render(d) {
-  S.live = Boolean(d);
-  if (d) { S.offset = d.now - Date.now(); S.end = d.end; S.round = d.round; S.me = d.me; }
+function labels() {
   const n = S.round;
   $("lamp").classList.toggle("pv", !S.live);
   $("lampTxt").textContent = S.live ? `Live · Round #${n}` : "Preview";
   $("roundCap").textContent = `Round #${n} · every ${CONFIG.roundHours} hours`;
   $("potLbl").textContent = `Round #${n} pot`;
+}
+function render(d) {
+  if (d && S.live && d.end < S.end) return;          // a cached answer from the round we already rolled past
+  S.live = Boolean(d);
+  if (d) { if (d.round !== S.round) S.me = null; S.offset = d.now - Date.now(); S.end = d.end; S.round = d.round; }
+  labels();
 
   const v = d || SAMPLE;
   const potSol = v.potSol ?? 0;
@@ -511,6 +527,7 @@ function render(d) {
   $("lgM").textContent = `Moved ${moved.toFixed(1)}% · ${fmt(v.movers || 0)} wallet${v.movers === 1 ? "" : "s"}`;
   $("lgF").textContent = `Frozen ${(100 - moved).toFixed(1)}%`;
 
+  S.log = d ? d.log : [];
   renderLog(d ? d.log : SAMPLE.log, !d);
   renderMe();
 }
@@ -542,6 +559,8 @@ function renderMe() {
   $("status").classList.toggle("on", moved);
   let txt = "Not moved this round";
   if (!S.wallet) txt = "Not moved · connect to check";
+  const last = S.me && S.me.last, entry = last && (S.log || []).find(e => e.n === last.n);
+  if (!moved && last && entry) txt = last.weight ? (entry.paid && entry.totalWeight ? `Not moved · last round +${fmt(entry.potTok * last.weight / entry.totalWeight)}` : `Not moved · round #${last.n} payout pending`) : `Not moved · slept through #${last.n}`;
   if (moved) txt = `Moved ✓ · you're in round #${S.round}`;
   $("statusTxt").textContent = txt;
   $("connect").innerHTML = S.wallet ? short(S.wallet) : 'Connect<span class="w"> wallet</span>';
@@ -582,7 +601,7 @@ async function connectWith([name, p]) {
     try { localStorage.setItem("dl-wallet", name); } catch {}
     closeModal();
     $("cardInput").value = S.wallet; showCard(S.wallet);
-    await load();
+    renderMe(); loadMe();
   } catch { toast("Connection cancelled."); closeModal(); }
 }
 async function connect() {
@@ -614,7 +633,7 @@ $("move").onclick = async () => {
     } catch { return toast("Signature cancelled. Nothing was sent."); }
     const res = await fetch("/api/move", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: S.wallet, message: msg, signature: sig }) });
     const j = await res.json().catch(() => ({}));
-    if (j.ok) { S.me = { ...(S.me || {}), moved: true }; renderMe(); toast(j.already ? "You already moved this round." : `Moved ✓ You're in round #${j.round}. Hold through zero.`); load(); }
+    if (j.ok) { S.me = { ...(S.me || {}), round: S.round, moved: true }; renderMe(); toast(j.already ? "You already moved this round." : `Moved ✓ You're in round #${j.round}. Hold through zero.`); }
     else { if (j.round) await load(); toast(j.error || "Something went wrong. Try again."); }
   } finally { btn.classList.remove("busy"); }
 };
@@ -623,7 +642,7 @@ $("move").onclick = async () => {
 function showCard(w) {
   const img = $("cardImg");
   img.onerror = () => { img.onerror = null; img.src = "/grafik/card-sample.png"; };
-  img.src = `/api/card?w=${encodeURIComponent(w)}&t=${Math.floor(Date.now() / 60e3)}`;
+  img.src = `/api/card?w=${encodeURIComponent(w)}`;
   const site = CONFIG.site || location.origin;
   const text = "Moved before the deadline. Satoshi can't. You can. $DEADLINE";
   $("postX").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${site}/m/${w}`)}`;
@@ -666,7 +685,7 @@ if (qw && base58.test(qw)) {
 }
 render(null);
 load();
-setInterval(() => { if (!document.hidden) load(); }, 20000);
+setInterval(() => { if (!document.hidden) load(); }, 30000);
 // Reconnect silently if the wallet already trusts the site.
 (async () => {
   try {
@@ -675,7 +694,7 @@ setInterval(() => { if (!document.hidden) load(); }, 20000);
     if (!hit) return;
     const r = await hit[1].connect({ onlyIfTrusted: true });
     const pk = (r && r.publicKey) || hit[1].publicKey;
-    if (pk) { S.wallet = pk.toString(); S.provider = hit[1]; if (!qw) { $("cardInput").value = S.wallet; showCard(S.wallet); } load(); }
+    if (pk) { S.wallet = pk.toString(); S.provider = hit[1]; if (!qw) { $("cardInput").value = S.wallet; showCard(S.wallet); } renderMe(); loadMe(); }
   } catch {}
 })();
 </script>

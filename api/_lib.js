@@ -76,6 +76,8 @@ export const K = {
   close: n => `dl:r:${n}:close`,  // JSON summary of a closed round
   pay: n => `dl:r:${n}:pay`,      // JSON payout {sol, tokens, txs}
   snap: n => `dl:r:${n}:snap`,    // JSON live snapshot (pot est, moved %)
+  log: "dl:log",                  // JSON array of closed rounds, newest first
+  pub: "dl:pub",                  // JSON everything public, rebuilt by the tick
 };
 export const J = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
@@ -84,6 +86,14 @@ export async function launchAt() {
   if (!hasRedis()) return null;
   const v = await redis("GET", K.launch);
   return v ? Number(v) : null;
+}
+// Launch time rarely changes: keep it in the warm function for a minute (only once it's set).
+let launchMem = { v: null, at: 0 };
+export async function launchCached() {
+  if (launchMem.v && Date.now() - launchMem.at < 60e3 && !process.env.NO_LAUNCH_CACHE) return launchMem.v;
+  const v = await launchAt();
+  if (v) launchMem = { v, at: Date.now() };
+  return v;
 }
 export function roundOf(launch, now = Date.now()) {
   const n = Math.max(0, Math.floor((now - launch) / ROUND_MS)) + 1;

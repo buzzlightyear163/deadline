@@ -96,7 +96,7 @@ async function refresh() {
     $("stats").innerHTML = s.running
       ? `<div><span class="mono">Round</span><b>#${s.round}</b></div><div><span class="mono">Zero in</span><b>${Math.floor(left / 3600e3)}h ${Math.floor(left % 3600e3 / 60e3)}m</b></div><div><span class="mono">Movers now</span><b>${s.moversNow}</b></div><div><span class="mono">Closed</span><b>${s.closed}</b></div>`
       : `<div><span class="mono">Clock</span><b>Not started</b></div><div><span class="mono">CA</span><b style="font-size:14px">${s.ca || "not set"}</b></div>`;
-    $("rounds").innerHTML = (s.rounds || []).map(r => `<tr><td><b>#${r.n}</b></td><td>${r.close?.movers ?? 0}</td><td>${r.close?.eligible ?? 0}</td><td>${r.close?.potSolEst != null ? "≈ " + fmt(r.close.potSolEst, 3) + " SOL" : "—"}</td><td>${r.pay ? "✓ " + fmt(r.pay.tokens) + " $DEADLINE" : "—"}</td><td><button class="ghost" data-n="${r.n}">Open</button></td></tr>`).join("") || `<tr><td colspan="6" class="note">No closed rounds yet.</td></tr>`;
+    $("rounds").innerHTML = (s.rounds || []).map(r => `<tr><td><b>#${r.n}</b></td><td>${r.movers ?? 0}</td><td>${r.eligible ?? 0}</td><td>${r.potSol != null ? (r.paid ? "" : "≈ ") + fmt(r.potSol, 3) + " SOL" : "—"}</td><td>${r.paid ? "✓ " + fmt(r.potTok) + " $DEADLINE" : "—"}</td><td><button class="ghost" data-n="${r.n}">Open</button></td></tr>`).join("") || `<tr><td colspan="6" class="note">No closed rounds yet.</td></tr>`;
     document.querySelectorAll("#rounds button").forEach(b => b.onclick = () => openRound(+b.dataset.n));
   } catch (e) { $("app").hidden = true; say(e.message, true); }
 }
@@ -106,7 +106,7 @@ async function openRound(n) {
   ROUND = d;
   $("detail").hidden = false;
   $("dTitle").textContent = `Round #${n} · ${d.rows.length} movers · ${d.close?.eligible ?? 0} counted`;
-  $("dSol").value = d.pay?.sol ?? (d.close?.potSolEst ? d.close.potSolEst.toFixed(4) : "");
+  $("dSol").value = d.pay?.sol ?? (d.close?.potSol ? d.close.potSol.toFixed(4) : "");
   $("dTok").value = d.pay?.tokens ?? "";
   $("dTxs").value = (d.pay?.txs || []).join("\n");
   calc();
@@ -141,7 +141,7 @@ $("start").onclick = async () => {
 $("close").onclick = async () => { try { await api("close"); say("Done."); refresh(); } catch (e) { say(e.message, true); } };
 $("save").onclick = () => { KEY = $("key").value.trim(); localStorage.setItem("dl-admin", KEY); refresh(); };
 if (KEY) refresh();
-setInterval(() => { if (KEY && !$("app").hidden) refresh(); }, 30000);
+setInterval(() => { if (KEY && !$("app").hidden) refresh(); }, 60000);
 </script>
 </body>
 </html>

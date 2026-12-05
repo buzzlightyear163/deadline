@@ -25,7 +25,8 @@ export default async function handler(req, res) {
   let closed = Number((await redis("GET", K.closed)) || 0);
 
   if (b.action === "close") {
-    while (closed < n - 1) { if (!(await closeRound(launch, closed + 1))) break; closed++; }
+    while (closed < n - 1) { if (!(await closeRound(launch, closed + 1, null))) break; closed++; }
+    await redis("DEL", K.tick);
   }
 
   if (b.action === "payout") {
@@ -33,7 +34,8 @@ export default async function handler(req, res) {
     if (!(k >= 1 && k <= closed)) return send(res, 400, { error: "That round isn't closed yet." });
     const txs = String(b.txs || "").split(/[\s,]+/).map(s => s.trim()).filter(s => /^[1-9A-HJ-NP-Za-km-z]{60,100}$/.test(s));
     const pay = { sol: Number(b.sol) || 0, tokens: Number(b.tokens) || 0, txs, at: now };
-    await redis("SET", K.pay(k), JSON.stringify(pay));
+    const log = (J(await redis("GET", K.log)) || []).map(e => e.n === k ? { ...e, potSol: pay.sol, potTok: pay.tokens, txs, paid: true } : e);
+    await pipeline([["SET", K.pay(k), JSON.stringify(pay)], ["SET", K.log, JSON.stringify(log)], ["DEL", K.tick]]);
   }
 
   if (b.action === "round") {
@@ -48,10 +50,8 @@ export default async function handler(req, res) {
     return send(res, 200, { ok: true, n: k, close, pay, rows });
   }
 
-  // default: status
-  const ks = []; for (let k = closed; k >= 1 && ks.length < 24; k--) ks.push(k);
-  const res2 = ks.length ? await pipeline(ks.flatMap(k => [["GET", K.close(k)], ["GET", K.pay(k)]])) : [];
-  const rounds = ks.map((k, i) => ({ n: k, close: J(res2[i * 2]), pay: J(res2[i * 2 + 1]) }));
-  const moversNow = await redis("HLEN", K.movers(n));
+  // default: status (reads the log: 1 command)
+  const [logRaw, moversNow] = await pipeline([["GET", K.log], ["HLEN", K.movers(n)]]);
+  const rounds = (J(logRaw) || []).slice(0, 24);
   send(res, 200, { ok: true, running: true, launchAt: launch, round: n, end, moversNow, closed, ca: CFG.ca, payoutWallet: CFG.payoutWallet, split: CFG.split, rounds });
 }

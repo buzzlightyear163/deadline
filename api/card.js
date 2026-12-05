@@ -16,23 +16,21 @@ async function pipe(cmds) {
   return (await r.json()).map(x => x.result);
 }
 
+// 5 commands: launch, last closed round, log, then this wallet's Move now and weight last round.
 async function lookup(w) {
-  const [launchRaw, closedRaw] = await pipe([["GET", "dl:launch"], ["GET", "dl:closed"]]);
+  const [launchRaw, closedRaw, logRaw] = await pipe([["GET", "dl:launch"], ["GET", "dl:closed"], ["GET", "dl:log"]]);
   if (!launchRaw) return null;
   const launch = Number(launchRaw), closed = Number(closedRaw || 0);
   const n = Math.max(0, Math.floor((Date.now() - launch) / ROUND_MS)) + 1;
-  const ks = []; for (let k = closed; k >= 1 && ks.length < 12; k--) ks.push(k);
-  const res = await pipe([["HGET", `dl:r:${n}:m`, w], ...ks.flatMap(k => [["HGET", `dl:r:${k}:w`, w], ["GET", `dl:r:${k}:close`], ["GET", `dl:r:${k}:pay`]])]);
-  for (let i = 0; i < ks.length; i++) {
-    const wt = res[1 + i * 3];
-    if (wt === null || wt === undefined) continue;
-    const weight = Number(wt), c = J(res[2 + i * 3]) || {}, p = J(res[3 + i * 3]);
-    if (!weight) return { top: "Slept through", bottom: "the deadline", round: ks[i], amount: "+0 $DEADLINE", dim: true };
-    if (p && c.totalWeight) return { top: "Moved before", bottom: "the deadline", round: ks[i], amount: `+${fmt((p.tokens * weight) / c.totalWeight)} $DEADLINE` };
-    if (!res[0]) return { top: "Moved before", bottom: "the deadline", round: ks[i], amount: "Payout pending" };
-    break;
+  const [now, wt] = await pipe([["HGET", `dl:r:${n}:m`, w], ["HGET", `dl:r:${closed}:w`, w]]);
+  const entry = (J(logRaw) || []).find(e => e.n === closed);
+  if (wt !== null && wt !== undefined && closed) {
+    const weight = Number(wt);
+    if (!weight) return { top: "Slept through", bottom: "the deadline", round: closed, amount: "+0 $DEADLINE", dim: true };
+    if (entry?.paid && entry.totalWeight) return { top: "Moved before", bottom: "the deadline", round: closed, amount: `+${fmt((entry.potTok * weight) / entry.totalWeight)} $DEADLINE` };
+    if (!now) return { top: "Moved before", bottom: "the deadline", round: closed, amount: "Payout pending" };
   }
-  if (res[0]) return { top: "Moved before", bottom: "the deadline", round: n, amount: "Paid at zero" };
+  if (now) return { top: "Moved before", bottom: "the deadline", round: n, amount: "Paid at zero" };
   return { top: "Move it", bottom: "or lose it.", round: n, amount: "Not moved yet", dim: true };
 }
 
@@ -75,6 +73,6 @@ export default async function handler(req) {
   return new ImageResponse(card, {
     width: 1200, height: 630,
     fonts: [{ name: "Inter Tight", data: black, weight: 900, style: "normal" }, { name: "Plex Mono", data: mono, weight: 500, style: "normal" }],
-    headers: { "cache-control": "public, max-age=60, s-maxage=60" },
+    headers: { "cache-control": "public, max-age=60, s-maxage=120, stale-while-revalidate=300" },
   });
 }
