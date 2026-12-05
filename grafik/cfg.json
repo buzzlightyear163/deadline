@@ -1,0 +1,84 @@
+{
+  "name": "DEADLINE",
+  "ticker": "DEADLINE",
+  "handle": "MoveOrLoseIt",
+  "domain": "deadline.trade",
+  "bio": "Satoshi can't move his coins. You can. Every 3 hours the clock hits zero, and holders who pressed Move split the round's fees. Sleepers get nothing.",
+  "palette": {
+    "bg": "#0B0B0B",
+    "bg2": "#1A1312",
+    "ink": "#F5F5F5",
+    "ink2": "#9A9A9A",
+    "accent": "#E2231A",
+    "accent2": "#FF6A5C"
+  },
+  "font": "inter",
+  "seed": 0,
+  "mark": "<g fill='currentColor'><circle cx='36' cy='50' r='22'/><rect x='70' y='14' width='15' height='72'/></g>",
+  "pfp": {
+    "style": "glossy",
+    "scale": 0.58
+  },
+  "banner": {
+    "bg": "solid",
+    "text": "wordmark",
+    "line": "Satoshi can't move his coins. You can.",
+    "strike": "lose",
+    "size": 74,
+    "domain": false,
+    "word": "deadline",
+    "line2": "Every 3 hours the clock hits zero.",
+    "x": 470,
+    "y": 130,
+    "card": {
+      "title": "Round #12 · next deadline 02:47:13",
+      "chips": [
+        "Moved",
+        "Asleep"
+      ],
+      "rows": [
+        [
+          "Round pot",
+          "4.82 SOL"
+        ],
+        [
+          "Your weight",
+          "Lowest balance since Move"
+        ]
+      ],
+      "button": "Move"
+    },
+    "cardX": 1020,
+    "cardY": 64,
+    "cardW": 420
+  },
+  "launch": {
+    "layout": "hero",
+    "bg": "solid",
+    "line": "The clock is live",
+    "accent": "You can.",
+    "h1": [
+      "Satoshi can't.",
+      "You can."
+    ],
+    "sub": "Every 3 hours the clock hits zero. Holders who pressed Move split the round's fees in $DEADLINE.",
+    "card": {
+      "title": "Live · Round #1 · next deadline 03:00:00",
+      "chips": [
+        "Moved",
+        "Asleep"
+      ],
+      "rows": [
+        [
+          "Round pot",
+          "Creator fees → $DEADLINE"
+        ],
+        [
+          "Your weight",
+          "Lowest balance since Move"
+        ]
+      ],
+      "button": "Move"
+    }
+  }
+}

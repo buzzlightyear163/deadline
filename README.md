@@ -48,7 +48,7 @@ Var 3:e timme slår klockan noll. De som tryckt Move delar rundans creator fees 
 
 ## Kolla efter deploy
 - Typsnitten laddar (Inter Tight + IBM Plex Mono, lokala filer i `fonts/`).
-- og-bilden syns när länken klistras in i X.
+- og-bilden (`og.jpg`, från grafikkitet) syns när länken klistras in i X.
 - Live-lampan: "Preview" före launch, "Live · Round #n" när klockan går.
 - `/api/state` svarar, `/api/card?w=<wallet>` ger en bild.
 
