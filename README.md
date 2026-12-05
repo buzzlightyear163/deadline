@@ -35,12 +35,14 @@ Var 3:e timme slår klockan noll. De som tryckt Move delar rundans creator fees 
 
 ## Teknik
 - `index.html` – hela sajten (en fil). `admin.html` – admin.
-- `api/state.js` – klocka, pott, stapel, logg (`?w=` för egen status). Stänger rundor och samplar saldon max en gång per minut.
+- `api/state.js` – klocka, pott, stapel, logg. Samma svar för alla, cachat 30 s i Vercels CDN. Stänger rundor och samplar saldon max var 2:a minut ("tick") och sparar allt publikt i en nyckel (`dl:pub`).
+- `api/me.js` – en wallets status (flyttat i rundan? vikt förra rundan). Hämtas bara vid connect, efter Move och när rundan byts.
 - `api/move.js` – tar emot signerade Moves.
 - `api/admin.js` – starta klockan, stäng rundor, spara utbetalningar (kräver `ADMIN_KEY`).
 - `api/card.js` – delningskortet 1200×630 (edge, @vercel/og).
 - `api/share.js` – `/m/<wallet>` skrivs om hit så att X visar walletens kort som förhandsbild.
-- Lagring: Upstash Redis via Vercel (`KV_REST_API_URL`, `KV_REST_API_TOKEN`).
+- Lagring: Upstash Redis via Vercel (databasen `deadline-redis`, gratisplan, `KV_REST_API_URL`/`KV_REST_API_TOKEN`). Gratis = 500 000 kommandon/månad. Ett besök kostar ~2 kommandon och en tick ~5, så det räcker gott. Tar det fart: byt till "Pay as you go" ($0,2 per 100K) i Upstash.
+- Admin-nyckeln ligger som `ADMIN_KEY` i Vercel (aldrig i repot).
 - RPC: `solana-rpc.publicnode.com` utan nyckel. Saldon läses från walletens tokenkonton (Token + Token-2022). Sätt `RPC_URL` (t.ex. Helius) om publicnode börjar strula.
 - Vercel: Framework **Other**, ingen build.
 
