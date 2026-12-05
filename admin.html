@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DEADLINE · Admin</title>
+<link rel="icon" href="/fav.png">
+<style>
+@font-face{font-family:"Inter Tight";font-weight:800;src:url(fonts/inter-tight-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Plex Mono";font-weight:400;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter Tight",system-ui,sans-serif;background:#fff;color:#0B0B0B;padding:28px;max-width:1100px;margin:auto}
+h1{font-weight:800;font-size:34px;letter-spacing:-.03em;display:flex;align-items:center;gap:12px}
+h2{font-weight:800;font-size:22px;letter-spacing:-.02em;margin:34px 0 12px;border-bottom:2px solid #0B0B0B;padding-bottom:8px}
+.mono,input,textarea,code{font-family:"Plex Mono",ui-monospace,monospace;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input,textarea{border:2px solid #0B0B0B;padding:10px 12px;min-width:0}
+textarea{width:100%;min-height:90px}
+button{font:inherit;font-weight:800;border:0;background:#0B0B0B;color:#fff;padding:11px 16px;cursor:pointer}
+button.red{background:#E2231A}
+button.ghost{background:#fff;color:#0B0B0B;box-shadow:inset 0 0 0 2px #0B0B0B}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid #ddd;font-size:14px}
+th{font-family:"Plex Mono",monospace;font-size:11.5px;text-transform:uppercase;font-weight:400;border-bottom:2px solid #0B0B0B}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid div{border-top:2px solid #0B0B0B;padding-top:8px}
+.grid b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.note{color:#555;font-size:14px;line-height:1.45;max-width:70ch}
+.msg{margin-top:10px;font-size:14px}
+.err{color:#E2231A}
+a{color:inherit}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<h1><svg width="30" height="26" viewBox="0 0 26 22" fill="#E2231A"><circle cx="7" cy="11" r="6.5"/><rect x="18" y="0" width="4.5" height="22"/></svg>DEADLINE admin</h1>
+
+<div class="row">
+  <input id="key" type="password" placeholder="Admin key" style="flex:1">
+  <button id="save">Open</button>
+</div>
+<div id="msg" class="msg"></div>
+
+<div id="app" hidden>
+  <h2>Clock</h2>
+  <div class="grid" id="stats"></div>
+  <div class="row" id="startRow" hidden>
+    <button class="red" id="start">Start the clock · round #1 starts now</button>
+    <span class="note">Press this the moment $DEADLINE is live.</span>
+  </div>
+  <div class="row"><button class="ghost" id="close">Close finished rounds now</button><span class="note">Rounds close on their own a minute after zero. This just does it right away.</span></div>
+
+  <h2>Rounds</h2>
+  <p class="note">After each deadline: claim the creator fees, swap them to $DEADLINE on Jupiter, and send each mover their amount from the payout wallet. Then paste the numbers and tx links here. They show up in the public round log.</p>
+  <table><thead><tr><th>Round</th><th>Movers</th><th>Counted</th><th>Est. pot</th><th>Paid</th><th></th></tr></thead><tbody id="rounds"></tbody></table>
+
+  <div id="detail" hidden>
+    <h2 id="dTitle">Round</h2>
+    <div class="row">
+      <label class="mono">SOL in pot <input id="dSol" type="number" step="0.0001" style="width:130px"></label>
+      <label class="mono">$DEADLINE for movers <input id="dTok" type="number" step="1" style="width:180px"></label>
+      <button class="ghost" id="dCalc">Work out amounts</button>
+      <button class="ghost" id="dCsv">Download CSV</button>
+    </div>
+    <p class="note" id="dSplit"></p>
+    <table><thead><tr><th>Wallet</th><th>Moved at</th><th>Balance at Move</th><th>Weight</th><th>Share</th><th>Send</th></tr></thead><tbody id="dRows"></tbody></table>
+    <h2>Proof</h2>
+    <p class="note">Paste the tx signatures (claim, swap, payouts), one per line. They're linked on Solscan in the round log.</p>
+    <textarea id="dTxs" placeholder="5xY…"></textarea>
+    <div class="row"><button class="red" id="dSave">Save payout</button></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", { maximumFractionDigits: d });
+let KEY = localStorage.getItem("dl-admin") || "", ROUND = null;
+$("key").value = KEY;
+
+async function api(action, extra = {}) {
+  const r = await fetch("/api/admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: KEY, action, ...extra }) });
+  const j = await r.json().catch(() => ({ error: "No answer from the API." }));
+  if (!r.ok || j.error) throw new Error(j.error || "Failed");
+  return j;
+}
+const say = (t, err) => { $("msg").textContent = t; $("msg").className = "msg" + (err ? " err" : ""); };
+
+async function refresh() {
+  try {
+    const s = await api("status");
+    $("app").hidden = false; say("");
+    $("startRow").hidden = s.running;
+    const left = s.running ? Math.max(0, s.end - Date.now()) : 0;
+    $("stats").innerHTML = s.running
+      ? `<div><span class="mono">Round</span><b>#${s.round}</b></div><div><span class="mono">Zero in</span><b>${Math.floor(left / 3600e3)}h ${Math.floor(left % 3600e3 / 60e3)}m</b></div><div><span class="mono">Movers now</span><b>${s.moversNow}</b></div><div><span class="mono">Closed</span><b>${s.closed}</b></div>`
+      : `<div><span class="mono">Clock</span><b>Not started</b></div><div><span class="mono">CA</span><b style="font-size:14px">${s.ca || "not set"}</b></div>`;
+    $("rounds").innerHTML = (s.rounds || []).map(r => `<tr><td><b>#${r.n}</b></td><td>${r.close?.movers ?? 0}</td><td>${r.close?.eligible ?? 0}</td><td>${r.close?.potSolEst != null ? "≈ " + fmt(r.close.potSolEst, 3) + " SOL" : "—"}</td><td>${r.pay ? "✓ " + fmt(r.pay.tokens) + " $DEADLINE" : "—"}</td><td><button class="ghost" data-n="${r.n}">Open</button></td></tr>`).join("") || `<tr><td colspan="6" class="note">No closed rounds yet.</td></tr>`;
+    document.querySelectorAll("#rounds button").forEach(b => b.onclick = () => openRound(+b.dataset.n));
+  } catch (e) { $("app").hidden = true; say(e.message, true); }
+}
+
+async function openRound(n) {
+  const d = await api("round", { n });
+  ROUND = d;
+  $("detail").hidden = false;
+  $("dTitle").textContent = `Round #${n} · ${d.rows.length} movers · ${d.close?.eligible ?? 0} counted`;
+  $("dSol").value = d.pay?.sol ?? (d.close?.potSolEst ? d.close.potSolEst.toFixed(4) : "");
+  $("dTok").value = d.pay?.tokens ?? "";
+  $("dTxs").value = (d.pay?.txs || []).join("\n");
+  calc();
+  $("detail").scrollIntoView({ behavior: "smooth" });
+}
+function calc() {
+  if (!ROUND) return;
+  const tok = Number($("dTok").value) || 0;
+  const sol = Number($("dSol").value) || 0;
+  $("dSplit").textContent = sol ? `Split: ${fmt(sol * 0.8, 4)} SOL (80%) buys $DEADLINE for movers · ${fmt(sol * 0.2, 4)} SOL (20%) ops.` : "";
+  $("dRows").innerHTML = ROUND.rows.map(r => `<tr><td><a href="https://solscan.io/account/${r.wallet}" target="_blank"><code>${r.wallet}</code></a></td><td>${new Date(r.movedAt).toLocaleTimeString()}</td><td>${fmt(r.balAtMove)}</td><td>${fmt(r.weight)}</td><td>${(r.share * 100).toFixed(2)}%</td><td><b>${tok && r.weight ? fmt(tok * r.share) : "—"}</b></td></tr>`).join("") || `<tr><td colspan="6" class="note">Nobody moved this round.</td></tr>`;
+}
+$("dCalc").onclick = calc;
+$("dTok").oninput = calc; $("dSol").oninput = calc;
+$("dCsv").onclick = () => {
+  const tok = Number($("dTok").value) || 0;
+  const csv = "wallet,amount\n" + ROUND.rows.filter(r => r.weight).map(r => `${r.wallet},${Math.floor(tok * r.share)}`).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `deadline-round-${ROUND.n}.csv`; a.click();
+};
+$("dSave").onclick = async () => {
+  try {
+    await api("payout", { n: ROUND.n, sol: $("dSol").value, tokens: $("dTok").value, txs: $("dTxs").value });
+    say(`Saved. Round #${ROUND.n} shows as paid in the public log.`); refresh();
+  } catch (e) { say(e.message, true); }
+};
+$("start").onclick = async () => {
+  if (!confirm("Start the clock now? Round #1 begins this second and ends in 3 hours.")) return;
+  try { await api("start"); say("The clock is running."); refresh(); } catch (e) { say(e.message, true); }
+};
+$("close").onclick = async () => { try { await api("close"); say("Done."); refresh(); } catch (e) { say(e.message, true); } };
+$("save").onclick = () => { KEY = $("key").value.trim(); localStorage.setItem("dl-admin", KEY); refresh(); };
+if (KEY) refresh();
+setInterval(() => { if (KEY && !$("app").hidden) refresh(); }, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "deadline",
+  "private": true,
+  "type": "module",
+  "description": "Move it or lose it.",
+  "dependencies": {
+    "@solana/web3.js": "^1.98.0",
+    "@vercel/og": "^0.6.8"
+  }
+}

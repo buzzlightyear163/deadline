@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEADLINE · Move it or lose it.</title>
+<meta name="description" content="Every 3 hours the clock hits zero. Holders who pressed Move split the round's fees in $DEADLINE. Sleepers get frozen out, and their share goes to everyone who moved.">
+<meta property="og:title" content="DEADLINE · Move it or lose it.">
+<meta property="og:description" content="Satoshi can't move his coins. You can.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/og.png">
+<meta name="theme-color" content="#E2231A">
+<link rel="icon" href="/fav.png">
+<link rel="apple-touch-icon" href="/fav.png">
+<link rel="preload" href="fonts/inter-tight-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:800;font-display:swap;src:url(fonts/inter-tight-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:900;font-display:swap;src:url(fonts/inter-tight-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plex Mono";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+
+:root{
+  --field:#E2231A;      /* the deadline red */
+  --ink:#0B0B0B;
+  --paper:#FFFFFF;
+  --grey:#3a3a3a;
+  --hair:rgba(255,255,255,.55);
+  --pad:clamp(18px,2.8vw,40px);
+  --sans:"Inter Tight",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+html,body{background:var(--paper);color:var(--ink)}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+
+/* ---------- the poster (first screen) ---------- */
+.poster{min-height:100svh;display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr)}
+.field,.clock,.head{min-width:0}
+.field{background:var(--field);color:var(--paper);display:grid;grid-template-rows:auto auto 1fr;transition:background .6s}
+.field.final{background:var(--ink)}
+.field.final .digits{color:var(--field)}
+
+nav{display:flex;align-items:center;gap:28px;padding:18px var(--pad);border-bottom:1px solid var(--hair)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;letter-spacing:-.02em}
+.brand svg{display:block}
+.links{display:flex;gap:24px;margin-left:18px}
+.links a{opacity:.86}.links a:hover{opacity:1}
+.navr{margin-left:auto;display:flex;align-items:center;gap:18px}
+.lamp{display:flex;align-items:center;gap:8px}
+.lamp i,.cap .dot{width:8px;height:8px;border-radius:50%;background:var(--paper);animation:blink 1s steps(2,start) infinite}
+.lamp i{box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.lamp.pv i{animation:none;background:transparent;border:1.5px solid var(--paper)}
+@keyframes blink{to{visibility:hidden}}
+.connect{border:1.5px solid var(--paper);padding:9px 14px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.connect:hover{background:var(--paper);color:var(--field)}
+.field.final .connect:hover{color:var(--ink)}
+
+.head{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:0 20px;padding:clamp(22px,3.2vw,44px) var(--pad) clamp(18px,2.4vw,34px)}
+h1{grid-column:1/13;font-weight:900;font-size:clamp(34px,5.5vw,82px);line-height:.95;letter-spacing:-.032em}
+h1>span{display:block}
+h1 .you{color:var(--ink)}
+.field.final h1 .you{color:var(--field)}
+.ap{margin:0 -.03em 0 -.07em}
+.satoshi{position:absolute;right:var(--pad);bottom:clamp(18px,2.4vw,34px);width:min(320px,28vw);border-top:1.5px solid var(--paper);padding-top:9px}
+.satoshi dl{display:grid;grid-template-columns:1fr auto;row-gap:5px;font-size:11.5px}
+.satoshi dt{opacity:.85}.satoshi dd{font-weight:500;text-align:right}
+.satoshi .short{display:none;line-height:1.45}
+.satoshi .t{grid-column:1/3;font-weight:500;margin-bottom:3px;opacity:1}
+
+.clock{display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) clamp(14px,1.6vw,22px)}
+.cap{display:flex;justify-content:space-between;border-bottom:1px solid var(--hair);padding-bottom:8px;margin-bottom:clamp(4px,.6vw,10px)}
+.cap .dot{display:none;width:7px;height:7px;margin-right:8px;vertical-align:1px}
+.digits{font-weight:900;font-size:100px;line-height:.78;letter-spacing:-.05em;font-feature-settings:"tnum" 1,"case" 1;white-space:nowrap;display:inline-flex;align-self:flex-start;align-items:baseline;transition:color .6s}
+.digits .c{color:var(--ink);letter-spacing:0;margin:0 -.04em}
+.field.final .digits .c{color:var(--paper)}
+.units{display:flex;justify-content:space-between;margin-top:clamp(8px,1vw,14px);opacity:.9}
+.units span{flex:1}.units span:nth-child(2){text-align:center}.units span:last-child{text-align:right}
+
+/* ---------- the action band ---------- */
+.band{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper)}
+.band>div{padding:clamp(18px,2vw,26px) var(--pad);border-right:1px solid var(--ink)}
+.band>div:last-child{border-right:0}
+.lbl{display:flex;justify-content:space-between;margin-bottom:14px;gap:12px}
+.move{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--paper);padding:0 22px;height:66px;font-weight:900;font-size:28px;letter-spacing:-.03em}
+.move:hover{background:var(--field)}
+.move.done{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);cursor:default}
+.move.busy{opacity:.6;pointer-events:none}
+.move svg{transition:transform .2s}.move:hover svg{transform:translateX(4px)}
+.status{display:flex;align-items:center;gap:8px;margin-top:12px}
+.status i{width:9px;height:9px;border:1.5px solid var(--ink);border-radius:50%;flex:none}
+.status.on i{background:var(--ink)}
+.safe{margin-top:8px;font-size:13.5px;line-height:1.35;color:var(--grey);max-width:36ch}
+
+.steps{list-style:none;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:42px 1fr;align-items:baseline;font-weight:800;font-size:clamp(18px,1.7vw,24px);letter-spacing:-.025em;line-height:1.1}
+.steps li .mono{font-weight:500}
+
+.pot{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pot b{font-weight:900;font-size:clamp(34px,3.4vw,48px);letter-spacing:-.04em;line-height:1}
+.pot small{font-family:var(--mono);font-size:12px;color:var(--grey)}
+.bar{display:flex;height:16px;margin:14px 0 8px;border:1.5px solid var(--ink)}
+.bar .m{background:var(--ink);transition:width .8s}
+.bar .f{flex:1;background:repeating-linear-gradient(-45deg,var(--field) 0 2px,transparent 2px 7px)}
+.legend{display:flex;justify-content:space-between;gap:10px}
+
+/* ---------- sections ---------- */
+.sec{padding:clamp(56px,8vw,120px) var(--pad);border-top:1px solid var(--ink)}
+.sh{display:flex;align-items:center;gap:18px;padding-bottom:12px;border-bottom:1px solid currentColor;margin-bottom:clamp(28px,4vw,56px)}
+.sh .mono:last-child{margin-left:auto}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;background:var(--field);color:var(--paper);padding:4px 8px}
+.lead{font-weight:800;font-size:clamp(28px,3.9vw,58px);line-height:1.02;letter-spacing:-.035em;max-width:22ch}
+.lead em{font-style:normal;color:var(--field)}
+
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:0 20px;margin-top:clamp(40px,5vw,72px)}
+.rules div{border-top:2px solid var(--ink);padding-top:14px}
+.rules b{display:block;font-weight:900;font-size:clamp(22px,2.1vw,30px);letter-spacing:-.03em;margin:10px 0 8px}
+.rules p{font-size:15px;line-height:1.4;color:var(--grey);max-width:30ch}
+
+.line{margin-top:clamp(48px,6vw,88px)}
+.track{position:relative;height:84px;border-bottom:2px solid var(--ink)}
+.track .tick{position:absolute;bottom:-2px;width:1px;height:12px;background:var(--ink)}
+.track .mv{position:absolute;bottom:18px;width:14px;height:14px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
+.track .zero{position:absolute;right:0;top:0;bottom:-26px;width:6px;background:var(--field)}
+.track .lab{position:absolute;bottom:40px;transform:translateX(-50%);white-space:nowrap}
+.scale{position:relative;height:16px;margin-top:12px}
+.scale span{position:absolute;top:0}
+.scale span:last-child{left:auto;right:16px;color:var(--field)}
+.after{display:grid;grid-template-columns:1fr auto;gap:20px;margin-top:22px;align-items:start}
+.after p{font-size:15px;color:var(--grey);max-width:60ch;line-height:1.4}
+.flow{display:flex;gap:10px;align-items:center;font-weight:800;font-size:clamp(16px,1.4vw,20px);letter-spacing:-.02em;flex-wrap:wrap}
+.flow i{font-style:normal;color:var(--field)}
+
+/* round log */
+.logwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:500;text-align:left;padding:0 12px 10px 0;border-bottom:2px solid var(--ink)}
+td{padding:16px 12px 16px 0;border-bottom:1px solid #d9d9d9;font-size:17px;font-weight:500;font-feature-settings:"tnum" 1}
+td.n{font-weight:900;font-size:22px;letter-spacing:-.02em}
+td .tx{font-family:var(--mono);font-size:12px;text-decoration:underline;text-underline-offset:3px;margin-right:10px}
+td .pend{font-family:var(--mono);font-size:12px;color:var(--grey)}
+.lognote{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px;font-size:15px;color:var(--grey)}
+.lognote a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-family:var(--mono);font-size:13px}
+.empty{padding:28px 0;color:var(--grey);font-size:16px}
+
+/* debate */
+.debate{background:var(--ink);color:var(--paper);border-top:0}
+.debate h2{font-weight:900;font-size:clamp(32px,4.6vw,68px);line-height:.98;letter-spacing:-.04em;max-width:20ch}
+.debate h2 span{color:var(--field)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:clamp(36px,5vw,64px)}
+.card{display:flex;flex-direction:column;border-top:2px solid var(--paper);padding-top:14px;min-height:230px}
+.card .mono{display:flex;justify-content:space-between;opacity:.85}
+.card b{font-weight:900;font-size:clamp(28px,2.8vw,40px);letter-spacing:-.035em;margin:18px 0 10px;line-height:1}
+.card p{font-size:15px;line-height:1.4;opacity:.82;max-width:34ch}
+.card .go{margin-top:auto;padding-top:20px;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.card:hover b{color:var(--field)}
+.call{margin-top:clamp(40px,5vw,64px);font-weight:900;font-size:clamp(28px,3.4vw,48px);letter-spacing:-.035em;display:flex;align-items:center;gap:16px}
+.call svg{flex:none}
+
+/* share card */
+.share .grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(24px,4vw,64px);align-items:start}
+.share h3{font-weight:900;font-size:clamp(30px,3.4vw,50px);letter-spacing:-.04em;line-height:1}
+.share p{font-size:16px;line-height:1.45;color:var(--grey);margin:14px 0 24px;max-width:40ch}
+.field-row{display:flex;border:2px solid var(--ink)}
+.field-row input{flex:1;min-width:0;padding:14px 14px;font-family:var(--mono);font-size:13px;outline:none}
+.field-row button{background:var(--ink);color:var(--paper);padding:0 18px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.post{display:inline-flex;align-items:center;gap:10px;margin-top:14px;background:var(--field);color:var(--paper);padding:14px 18px;font-weight:800;font-size:17px;letter-spacing:-.01em}
+.post:hover{background:var(--ink)}
+.cardimg{width:100%;aspect-ratio:1200/630;background:var(--field);display:block;border:2px solid var(--ink)}
+
+/* faq */
+.faq .grid{display:grid;grid-template-columns:4fr 8fr;gap:clamp(24px,4vw,64px)}
+.faq h3{font-weight:900;font-size:clamp(30px,3.4vw,50px);letter-spacing:-.04em;line-height:1}
+details{border-top:1px solid var(--ink);padding:18px 0}
+details:last-child{border-bottom:1px solid var(--ink)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;font-weight:800;font-size:clamp(18px,1.6vw,22px);letter-spacing:-.02em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-weight:500}
+details[open] summary::after{content:"–"}
+details p{margin-top:10px;font-size:16px;line-height:1.5;color:var(--grey);max-width:62ch}
+
+/* footer */
+.foot{background:var(--field);color:var(--paper);padding:clamp(48px,7vw,96px) var(--pad) 28px}
+.foot .big{font-weight:900;font-size:clamp(52px,10.5vw,170px);line-height:.86;letter-spacing:-.055em}
+.foot .big span{color:var(--ink)}
+.ca{display:grid;grid-template-columns:1fr auto auto;gap:0;margin-top:clamp(36px,5vw,64px);border:2px solid var(--paper)}
+.ca .v{padding:16px;font-family:var(--mono);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ca button,.ca a{display:flex;align-items:center;padding:0 20px;border-left:2px solid var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.ca a.buy{background:var(--paper);color:var(--field);font-weight:500}
+.ca button:hover{background:var(--paper);color:var(--field)}
+.fl{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:28px;padding-top:16px;border-top:1px solid var(--hair)}
+.fl .ln{display:flex;gap:22px}
+.fl p{font-size:13px;opacity:.85;max-width:70ch;line-height:1.45}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(11,11,11,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.on{display:flex}
+.sheet{background:var(--paper);width:min(420px,100%);border:2px solid var(--ink)}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:2px solid var(--ink)}
+.sheet header b{font-weight:900;font-size:22px;letter-spacing:-.03em}
+.sheet .opts{display:grid}
+.sheet .opts a,.sheet .opts button{display:flex;justify-content:space-between;align-items:center;padding:18px;border-bottom:1px solid #d9d9d9;font-weight:800;font-size:19px;letter-spacing:-.02em;text-align:left}
+.sheet .opts a:hover,.sheet .opts button:hover{background:var(--field);color:var(--paper)}
+.sheet .opts .mono{font-weight:500}
+.sheet footer{padding:14px 18px;font-size:13.5px;color:var(--grey);line-height:1.4}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--ink);color:var(--paper);padding:14px 18px;font-size:15px;max-width:min(560px,92vw);z-index:30;transition:transform .3s;border-left:6px solid var(--field)}
+.toast.on{transform:translate(-50%,0)}
+
+/* ---------- mobile ---------- */
+@media (max-width:820px){
+  .links{display:none}
+  nav{gap:12px}
+  .lamp{display:none}
+  .cap .dot{display:inline-block}
+  .connect{padding:8px 11px;font-size:11px}
+  .connect .w{display:none}
+  .satoshi dl{grid-template-columns:1fr;font-size:11px}
+  .satoshi dt,.satoshi dd{display:none}
+  .satoshi .short{display:block}
+  .satoshi{position:static;grid-column:1/13;width:auto;margin-top:16px}
+  .band{grid-template-columns:1fr}
+  .band>div{border-right:0;border-bottom:1px solid var(--ink)}
+  .band .how{order:3}
+  .rules{grid-template-columns:1fr 1fr;gap:28px 16px}
+  .track .lab{display:none}
+  .scale span:nth-child(2n),.scale span:nth-child(5){display:none}
+  .after{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .card{min-height:0}
+  .share .grid,.faq .grid{grid-template-columns:1fr}
+  .ca{grid-template-columns:1fr 1fr}
+  .ca .v{grid-column:1/3;border-bottom:2px solid var(--paper)}
+  .ca button,.ca a{justify-content:center;padding:14px;border-left:0}
+  .ca a.buy{border-left:2px solid var(--paper)}
+}
+</style>
+</head>
+<body>
+<main class="poster">
+  <section class="field" id="field">
+    <nav>
+      <a class="brand" href="#" aria-label="DEADLINE">
+        <!-- mark: a dot that got in before the line -->
+        <svg width="26" height="22" viewBox="0 0 26 22" fill="currentColor" aria-hidden="true"><circle cx="7" cy="11" r="6.5"/><rect x="18" y="0" width="4.5" height="22"/></svg>
+        DEADLINE
+      </a>
+      <div class="links mono"><a href="#how">How it works</a><a href="#rounds">Rounds</a><a href="#debate">The debate</a><a href="#card">Your card</a></div>
+      <div class="navr">
+        <div class="lamp pv" id="lamp"><i></i><span class="mono" id="lampTxt">Preview</span></div>
+        <button class="connect" id="connect">Connect<span class="w"> wallet</span></button>
+      </div>
+    </nav>
+
+    <div class="head">
+      <h1><span>Satoshi can<span class="ap">’</span>t move his coins.</span><span class="you">You can.</span></h1>
+      <div class="satoshi">
+        <dl class="mono">
+          <dt class="t">Satoshi</dt>
+          <dt>Holdings</dt><dd>~1.1M BTC</dd>
+          <dt>Moved</dt><dd>Never</dd>
+          <dt>Deadlines missed</dt><dd>All of them</dd>
+          <span class="short">Satoshi: ~1.1M BTC · never moved · deadlines missed: all of them</span>
+        </dl>
+      </div>
+    </div>
+
+    <div class="clock">
+      <div class="cap mono"><span><i class="dot"></i>Next deadline</span><span id="roundCap">Round #12 · every 3 hours</span></div>
+      <div class="digits" id="digits" aria-live="off"><span id="hh">03</span><span class="c">:</span><span id="mm">00</span><span class="c">:</span><span id="ss">00</span></div>
+      <div class="units mono"><span>Hours</span><span>Minutes</span><span>Seconds</span></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="act">
+      <div class="lbl mono"><span>Move it or lose it.</span><span>Free</span></div>
+      <button class="move" id="move"><span id="moveTxt">Move</span> <svg width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 10h26M18 2l8 8-8 8"/></svg></button>
+      <div class="status mono" id="status"><i></i><span id="statusTxt">Not moved this round</span></div>
+      <p class="safe">Your tokens never leave your wallet. Moving is a free signature, not a transaction.</p>
+    </div>
+    <div class="how">
+      <div class="lbl mono"><span>How it works</span><span>3 steps</span></div>
+      <ol class="steps">
+        <li><span class="mono">01</span>Hold 100K $DEADLINE</li>
+        <li><span class="mono">02</span>Press Move before zero</li>
+        <li><span class="mono">03</span>Get paid at the deadline</li>
+      </ol>
+    </div>
+    <div class="potbox">
+      <div class="lbl mono"><span id="potLbl">Round #12 pot</span><span id="potNote">Paid at zero</span></div>
+      <div class="pot"><b id="potSol">4.82 SOL</b><small id="potTok">→ buys $DEADLINE, split by movers</small></div>
+      <div class="bar" aria-label="Share of holder supply moved vs frozen"><span class="m" id="barM" style="width:38.2%"></span><span class="f"></span></div>
+      <div class="legend mono"><span id="lgM">Moved 38.2% · 312 wallets</span><span id="lgF">Frozen 61.8%</span></div>
+    </div>
+  </section>
+</main>
+
+<section class="sec how2" id="how">
+  <div class="sh"><span class="mono">01</span><span class="mono">How it works</span><span class="mono">Rules</span></div>
+  <p class="lead">Every 3 hours the clock hits zero. Holders who pressed Move split the round’s fees in $DEADLINE. <em>Sleepers get frozen out, and their share goes to everyone who moved.</em></p>
+  <div class="rules">
+    <div><span class="mono">Clock</span><b>Every 3 hours</b><p>Eight deadlines a day. Round #1 starts at launch, so the first payout lands within 3 hours.</p></div>
+    <div><span class="mono">Entry</span><b>100K to play</b><p>Hold at least 100,000 $DEADLINE when you press Move. One Move per wallet per round.</p></div>
+    <div><span class="mono">Weight</span><b>Lowest balance counts</b><p>Your share is your lowest balance between Move and zero. Buy, Move, sell doesn’t pay.</p></div>
+    <div><span class="mono">Fees</span><b>80 / 20</b><p>80% of the round’s creator fees buys $DEADLINE for movers. 20% runs the project.</p></div>
+  </div>
+
+  <div class="line" aria-hidden="true">
+    <div class="track" id="track">
+      <span class="lab mono" style="left:3%">Round opens</span>
+      <span class="lab mono" style="left:50%">Press Move any time</span>
+      <span class="tick" style="left:0"></span><span class="tick" style="left:16.66%"></span><span class="tick" style="left:33.33%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:66.66%"></span><span class="tick" style="left:83.33%"></span>
+      <span class="mv" style="left:9%"></span><span class="mv" style="left:21%"></span><span class="mv" style="left:38%"></span><span class="mv" style="left:44%"></span><span class="mv" style="left:61%"></span><span class="mv" style="left:79%"></span><span class="mv" style="left:91%"></span><span class="mv" style="left:96%"></span>
+      <span class="zero"></span>
+    </div>
+    <div class="scale mono"><span style="left:0">0:00</span><span style="left:16.66%">0:30</span><span style="left:33.33%">1:00</span><span style="left:50%">1:30</span><span style="left:66.66%">2:00</span><span style="left:83.33%">2:30</span><span>3:00 · Deadline</span></div>
+  </div>
+  <div class="after">
+    <p>Moving is a free signature, not a transaction. Your tokens never leave your wallet, and nothing is approved or spent. At zero, the round closes and the next one opens straight away.</p>
+    <div class="flow"><span>Creator fees</span><i>→</i><span>$DEADLINE via Jupiter</span><i>→</i><span>Movers, by weight</span></div>
+  </div>
+</section>
+
+<section class="sec" id="rounds">
+  <div class="sh"><span class="mono">02</span><span class="mono">Round log</span><span class="tag">Auto-payout next</span></div>
+  <div class="lognote">
+    <span id="logNote">The first rounds are paid by hand from a public wallet. Every payout tx is linked here.</span>
+    <a id="payWallet" href="#" target="_blank" rel="noopener">Payout wallet: posted at launch</a>
+  </div>
+  <div class="logwrap">
+    <table>
+      <thead><tr><th>Round</th><th>Movers</th><th>Frozen</th><th>Pot</th><th>Paid to movers</th><th>Proof</th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec debate" id="debate">
+  <div class="sh"><span class="mono">03</span><span class="mono">The debate</span><span class="mono">Dec 2026</span></div>
+  <h2>Bitcoin is debating a deadline for Satoshi’s coins. <span>We gave everyone one.</span></h2>
+  <div class="cards">
+    <a class="card" href="https://www.kriptofoni.com/en/satoshi-bitcoin-fortune-freeze-quantum-threat/" target="_blank" rel="noopener">
+      <span class="mono"><span>Quantus</span><span>Dec 2</span></span>
+      <b>Freeze them.</b>
+      <p>Quantus CEO Christopher Smith wants to freeze Satoshi’s ~1.1M BTC and give everyone a deadline to move to quantum-safe addresses.</p>
+      <span class="go">Read ↗</span>
+    </a>
+    <a class="card" href="https://www.cryptotimes.io/2026/12/05/tether-ceo-rejects-freezing-satoshis-bitcoin-as-quantum-debate-grows/" target="_blank" rel="noopener">
+      <span class="mono"><span>Tether</span><span>Dec 5</span></span>
+      <b>Don’t freeze.</b>
+      <p>Tether’s CEO rejects freezing Satoshi’s bitcoin as the quantum debate grows.</p>
+      <span class="go">Read ↗</span>
+    </a>
+    <a class="card" href="https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki" target="_blank" rel="noopener">
+      <span class="mono"><span>BIP-361</span><span>Draft</span></span>
+      <b>Phase them out.</b>
+      <p>A draft soft fork to sunset old signatures. Coins that never migrate eventually can’t be spent.</p>
+      <span class="go">Read ↗</span>
+    </a>
+  </div>
+  <p class="call"><svg width="38" height="32" viewBox="0 0 26 22" fill="#E2231A" aria-hidden="true"><circle cx="7" cy="11" r="6.5"/><rect x="18" y="0" width="4.5" height="22"/></svg>Your call, every 3 hours.</p>
+</section>
+
+<section class="sec share" id="card">
+  <div class="sh"><span class="mono">04</span><span class="mono">Your card</span><span class="mono">1200 × 630</span></div>
+  <div class="grid">
+    <div>
+      <h3>Moved before the deadline? Post it.</h3>
+      <p>Every round you move, your wallet gets a card with the round and what you were paid. Connect, or paste any wallet.</p>
+      <form class="field-row" id="cardForm"><input id="cardInput" placeholder="Paste a Solana wallet" autocomplete="off" spellcheck="false"><button>Show card</button></form>
+      <a class="post" id="postX" href="#" target="_blank" rel="noopener">Post on X <svg width="18" height="12" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M0 10h26M18 2l8 8-8 8"/></svg></a>
+    </div>
+    <img class="cardimg" id="cardImg" src="grafik/card-sample.png" alt="Share card: Moved before the deadline, Round #12, +4,210 $DEADLINE">
+  </div>
+</section>
+
+<section class="sec faq" id="faq">
+  <div class="sh"><span class="mono">05</span><span class="mono">Questions</span><span class="mono">Read before you move</span></div>
+  <div class="grid">
+    <h3>Small print, big type.</h3>
+    <div>
+      <details open><summary>Is Move a transaction?</summary><p>No. It’s a free message signature, like signing in. Your tokens never leave your wallet, and nothing is approved or spent. Phantom, Solflare and Backpack all work.</p></details>
+      <details><summary>What decides my share?</summary><p>Your weight is the lowest $DEADLINE balance in your wallet between the moment you pressed Move and the deadline. You need at least 100,000 at Move and through to zero. If you sell below that, you’re out of that round.</p></details>
+      <details><summary>What happens if I don’t move?</summary><p>You get frozen out of that round. Your share goes to everyone who moved.</p></details>
+      <details><summary>Where does the pot come from?</summary><p>The creator fees since the last deadline. At zero they’re swapped to $DEADLINE through Jupiter: 80% goes to movers by weight, 20% runs the project. The live pot is an estimate from the round’s trading volume. The exact amount and every tx land in the round log.</p></details>
+      <details><summary>When do I get paid?</summary><p>After each deadline. The first rounds are paid by hand from a public wallet, and every tx is linked in the round log. Automatic payouts are next.</p></details>
+      <details><summary>Can I move from my phone?</summary><p>Yes. Open the site in Phantom’s or Solflare’s built-in browser and press Move.</p></details>
+      <details><summary>Risks</summary><p>This is a memecoin. The pot depends on trading volume, so a quiet round means a small payout. Nothing here is financial advice.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="big">Move it<br><span>or lose it.</span></div>
+  <div class="ca">
+    <div class="v" id="caTxt">CA: posted here and on X at launch</div>
+    <button id="copyCa">Copy</button>
+    <a class="buy" id="buy" href="#" target="_blank" rel="noopener">Buy $DEADLINE</a>
+  </div>
+  <div class="fl">
+    <div class="ln mono"><a id="xLink" href="#" target="_blank" rel="noopener">X</a><a id="dexLink" href="#" target="_blank" rel="noopener">DexScreener</a><a href="#how">Rules</a><a href="#rounds">Rounds</a></div>
+    <p>$DEADLINE is a memecoin. Moving is a free signature. Payouts depend on creator fees. Not financial advice.</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <header><b id="mTitle">Connect a wallet</b><button class="mono" id="mClose">Close</button></header>
+    <div class="opts" id="mOpts"></div>
+    <footer>Connecting only shares your address. Move asks for a free signature, never a transaction.</footer>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================= CONFIG ================= */
+const CONFIG = {
+  ca: "",                       // empty = "posted here and on X at launch"
+  x: "https://x.com/",
+  site: "",
+  dexscreener: "",
+  roundHours: 3,
+  minHold: 100000,              // $DEADLINE needed to Move
+  split: { movers: 80, ops: 20 },
+  payoutWallet: ""              // public wallet the first rounds are paid from
+};
+/* ========================================== */
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const ROUND = CONFIG.roundHours * 3600e3;
+const short = w => w ? `${w.slice(0, 4)}…${w.slice(-4)}` : "";
+const solscan = (kind, id) => `https://solscan.io/${kind}/${id}`;
+const base58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/* ---------- state ---------- */
+const S = { live: false, offset: 0, end: null, round: 12, wallet: null, provider: null, me: null, loading: false };
+
+// Preview until launch: sample numbers, clock on 3-hour UTC blocks.
+const SAMPLE = {
+  potSol: 4.82, potTok: null, movedPct: 38.2, movers: 312,
+  log: [
+    { n: 11, movers: 287, frozenPct: 64.1, potSol: 3.91, potTok: 1184200, txs: ["sample"], paid: true },
+    { n: 10, movers: 251, frozenPct: 66.8, potSol: 4.40, potTok: 1326050, txs: ["sample"], paid: true },
+    { n: 9, movers: 198, frozenPct: 71.2, potSol: 2.87, potTok: 902400, txs: ["sample"], paid: true },
+  ],
+};
+
+function toast(msg, ms = 4200) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), ms);
+}
+
+/* ---------- clock: the image ---------- */
+function tick() {
+  const now = Date.now() + S.offset;
+  let end = S.end;
+  if (!S.live) end = Math.ceil(now / ROUND) * ROUND;           // preview cadence
+  const left = Math.max(0, end - now);
+  const h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3), s = Math.floor(left % 60e3 / 1e3);
+  $("hh").textContent = pad(h); $("mm").textContent = pad(m); $("ss").textContent = pad(s);
+  $("field").classList.toggle("final", left < 10 * 60e3);     // last 10 minutes: the poster goes black
+  document.title = `${pad(h)}:${pad(m)}:${pad(s)} · DEADLINE`;
+  if (S.live && left === 0 && !S.loading && now - (tick.rolled || 0) > 8000) { tick.rolled = now; setTimeout(load, 1500); }
+}
+function fit() {
+  const d = $("digits"), P = d.parentElement, cs = getComputedStyle(P);
+  const w = P.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  d.style.fontSize = "100px";
+  d.style.fontSize = Math.min(100 * w / d.scrollWidth, innerHeight * 0.48) + "px";
+}
+setInterval(tick, 250); tick();
+addEventListener("resize", fit); document.fonts.ready.then(fit); fit();
+let fits = 0; const refit = setInterval(() => { fit(); if (++fits > 12) clearInterval(refit); }, 250);
+
+/* ---------- data ---------- */
+async function load() {
+  S.loading = true;
+  let d = null;
+  try {
+    const r = await fetch("/api/state" + (S.wallet ? `?w=${S.wallet}` : ""), { cache: "no-store" });
+    if (r.ok) d = await r.json();
+  } catch {}
+  S.loading = false;
+  render(d && d.live ? d : null);
+}
+
+function render(d) {
+  S.live = Boolean(d);
+  if (d) { S.offset = d.now - Date.now(); S.end = d.end; S.round = d.round; S.me = d.me; }
+  const n = S.round;
+  $("lamp").classList.toggle("pv", !S.live);
+  $("lampTxt").textContent = S.live ? `Live · Round #${n}` : "Preview";
+  $("roundCap").textContent = `Round #${n} · every ${CONFIG.roundHours} hours`;
+  $("potLbl").textContent = `Round #${n} pot`;
+
+  const v = d || SAMPLE;
+  const potSol = v.potSol ?? 0;
+  $("potSol").textContent = `${S.live ? "≈ " : ""}${potSol.toFixed(2)} SOL`;
+  $("potTok").textContent = S.live && v.potTok ? `→ ≈ ${fmt(v.potTok)} $DEADLINE for movers` : "→ buys $DEADLINE, split by movers";
+  $("potNote").textContent = S.live ? "Est. · exact at zero" : "Paid at zero";
+  const moved = Math.max(0, Math.min(100, v.movedPct ?? 0));
+  $("barM").style.width = moved + "%";
+  $("lgM").textContent = `Moved ${moved.toFixed(1)}% · ${fmt(v.movers || 0)} wallet${v.movers === 1 ? "" : "s"}`;
+  $("lgF").textContent = `Frozen ${(100 - moved).toFixed(1)}%`;
+
+  renderLog(d ? d.log : SAMPLE.log, !d);
+  renderMe();
+}
+
+function renderLog(log, sample) {
+  const body = $("logBody");
+  if (!log || !log.length) {
+    body.innerHTML = `<tr><td colspan="6" class="empty">Round #1 is running. The first deadline lands here, with every payout tx.</td></tr>`;
+    return;
+  }
+  body.innerHTML = log.map(r => {
+    const proof = r.txs && r.txs.length
+      ? (sample ? `<span class="pend">sample</span>` : r.txs.slice(0, 3).map((t, i) => `<a class="tx" href="${solscan("tx", t)}" target="_blank" rel="noopener">tx ${i + 1} ↗</a>`).join("") + (r.txs.length > 3 ? `<span class="pend">+${r.txs.length - 3}</span>` : ""))
+      : `<span class="pend">${r.paid ? "—" : "paying"}</span>`;
+    const pot = r.potSol != null ? `${r.paid ? "" : "≈ "}${Number(r.potSol).toFixed(2)} SOL` : "—";
+    const paid = r.paid && r.potTok ? `${fmt(r.potTok)} $DEADLINE` : `<span class="pend">pending</span>`;
+    const frozen = r.frozenPct != null ? `${Number(r.frozenPct).toFixed(1)}%` : "—";
+    return `<tr><td class="n">#${r.n}</td><td>${fmt(r.movers)}</td><td>${frozen}</td><td>${pot}</td><td>${paid}</td><td>${proof}</td></tr>`;
+  }).join("");
+  $("logNote").textContent = sample
+    ? "Sample rounds until launch. The first rounds are paid by hand from a public wallet, and every payout tx is linked here."
+    : "The first rounds are paid by hand from a public wallet. Every payout tx is linked here.";
+}
+
+function renderMe() {
+  const moved = Boolean(S.me && S.me.moved);
+  $("move").classList.toggle("done", moved);
+  $("moveTxt").textContent = moved ? "Moved ✓" : "Move";
+  $("status").classList.toggle("on", moved);
+  let txt = "Not moved this round";
+  if (!S.wallet) txt = "Not moved · connect to check";
+  if (moved) txt = `Moved ✓ · you're in round #${S.round}`;
+  $("statusTxt").textContent = txt;
+  $("connect").innerHTML = S.wallet ? short(S.wallet) : 'Connect<span class="w"> wallet</span>';
+}
+
+/* ---------- wallets: Phantom, Solflare, Backpack ---------- */
+function detected() {
+  const list = [];
+  if (window.phantom?.solana?.isPhantom) list.push(["Phantom", window.phantom.solana]);
+  if (window.solflare?.isSolflare) list.push(["Solflare", window.solflare]);
+  if (window.backpack?.isBackpack) list.push(["Backpack", window.backpack]);
+  return list;
+}
+function openModal() {
+  const list = detected(), opts = $("mOpts");
+  const here = encodeURIComponent(location.href), ref = encodeURIComponent(location.origin);
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (list.length) {
+    opts.innerHTML = list.map(([name], i) => `<button data-i="${i}">${name}<span class="mono">Detected</span></button>`).join("");
+    opts.querySelectorAll("button").forEach(b => b.onclick = () => connectWith(list[+b.dataset.i]));
+  } else if (mobile) {
+    opts.innerHTML = `<a href="https://phantom.app/ul/browse/${here}?ref=${ref}">Open in Phantom<span class="mono">↗</span></a><a href="https://solflare.com/ul/v1/browse/${here}?ref=${ref}">Open in Solflare<span class="mono">↗</span></a>`;
+  } else {
+    opts.innerHTML = `<a href="https://phantom.com/download" target="_blank" rel="noopener">Get Phantom<span class="mono">↗</span></a><a href="https://solflare.com/download" target="_blank" rel="noopener">Get Solflare<span class="mono">↗</span></a><a href="https://backpack.app/download" target="_blank" rel="noopener">Get Backpack<span class="mono">↗</span></a>`;
+  }
+  $("modal").classList.add("on");
+  return new Promise(res => (openModal.done = res));
+}
+function closeModal() { $("modal").classList.remove("on"); openModal.done && openModal.done(); }
+$("mClose").onclick = closeModal;
+$("modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+
+async function connectWith([name, p]) {
+  try {
+    const r = await p.connect();
+    const pk = (r && r.publicKey) || p.publicKey;
+    S.wallet = pk.toString(); S.provider = p;
+    try { localStorage.setItem("dl-wallet", name); } catch {}
+    closeModal();
+    $("cardInput").value = S.wallet; showCard(S.wallet);
+    await load();
+  } catch { toast("Connection cancelled."); closeModal(); }
+}
+async function connect() {
+  if (S.wallet) return;
+  const list = detected();
+  if (list.length === 1) return connectWith(list[0]);
+  await openModal();
+}
+$("connect").onclick = () => S.wallet ? toast(`Connected: ${short(S.wallet)}`) : connect();
+
+/* ---------- Move = free signature ---------- */
+const moveMessage = (wallet, n, endIso) => [
+  "DEADLINE · Move", `Round #${n}`, `Wallet: ${wallet}`, `Deadline: ${endIso}`,
+  "I moved before the deadline. This is a free signature, not a transaction.",
+].join("\n");
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+
+$("move").onclick = async () => {
+  if (!S.live) return toast("Move opens at launch. Round #1 starts the moment $DEADLINE goes live.");
+  if (!S.wallet) { await connect(); if (!S.wallet) return; }
+  if (S.me && S.me.moved) return toast("You already moved this round. See you at zero.");
+  const btn = $("move"); btn.classList.add("busy");
+  try {
+    const msg = moveMessage(S.wallet, S.round, new Date(S.end).toISOString());
+    let sig;
+    try {
+      const r = await S.provider.signMessage(new TextEncoder().encode(msg), "utf8");
+      sig = b64(r.signature || r);
+    } catch { return toast("Signature cancelled. Nothing was sent."); }
+    const res = await fetch("/api/move", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: S.wallet, message: msg, signature: sig }) });
+    const j = await res.json().catch(() => ({}));
+    if (j.ok) { S.me = { ...(S.me || {}), moved: true }; renderMe(); toast(j.already ? "You already moved this round." : `Moved ✓ You're in round #${j.round}. Hold through zero.`); load(); }
+    else { if (j.round) await load(); toast(j.error || "Something went wrong. Try again."); }
+  } finally { btn.classList.remove("busy"); }
+};
+
+/* ---------- share card ---------- */
+function showCard(w) {
+  const img = $("cardImg");
+  img.onerror = () => { img.onerror = null; img.src = "grafik/card-sample.png"; };
+  img.src = `/api/card?w=${encodeURIComponent(w)}&t=${Math.floor(Date.now() / 60e3)}`;
+  const site = CONFIG.site || location.origin;
+  const text = "Moved before the deadline. Satoshi can't. You can. $DEADLINE";
+  $("postX").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${site}/?w=${w}`)}`;
+}
+$("cardForm").onsubmit = e => {
+  e.preventDefault();
+  const w = $("cardInput").value.trim();
+  if (!base58.test(w)) return toast("That doesn't look like a Solana wallet.");
+  showCard(w);
+};
+$("postX").href = `https://x.com/intent/post?text=${encodeURIComponent("Satoshi can't move his coins. You can. Move it or lose it. $DEADLINE")}&url=${encodeURIComponent(CONFIG.site || location.origin)}`;
+
+/* ---------- token links ---------- */
+(function links() {
+  const ca = CONFIG.ca;
+  $("xLink").href = CONFIG.x;
+  if (ca) {
+    $("caTxt").textContent = ca;
+    $("buy").href = ca.endsWith("pump") ? `https://pump.fun/coin/${ca}` : `https://raydium.io/launchpad/token/?mint=${ca}`;
+    $("dexLink").href = CONFIG.dexscreener || `https://dexscreener.com/solana/${ca}`;
+  } else {
+    $("buy").onclick = e => { e.preventDefault(); toast("The CA is posted here and on X at launch."); };
+    $("dexLink").onclick = e => { e.preventDefault(); toast("Chart goes up at launch."); };
+  }
+  $("copyCa").onclick = () => {
+    if (!ca) return toast("The CA is posted here and on X at launch.");
+    navigator.clipboard.writeText(ca).then(() => toast("CA copied."));
+  };
+  if (CONFIG.payoutWallet) {
+    $("payWallet").textContent = `Payout wallet: ${short(CONFIG.payoutWallet)} ↗`;
+    $("payWallet").href = solscan("account", CONFIG.payoutWallet);
+  } else $("payWallet").onclick = e => e.preventDefault();
+})();
+
+/* ---------- boot ---------- */
+const qw = new URLSearchParams(location.search).get("w");
+if (qw && base58.test(qw)) {
+  $("cardInput").value = qw; showCard(qw);
+  setTimeout(() => $("card").scrollIntoView(), 300);
+}
+render(null);
+load();
+setInterval(() => { if (!document.hidden) load(); }, 20000);
+// Reconnect silently if the wallet already trusts the site.
+(async () => {
+  try {
+    const name = localStorage.getItem("dl-wallet");
+    const hit = detected().find(([n]) => n === name);
+    if (!hit) return;
+    const r = await hit[1].connect({ onlyIfTrusted: true });
+    const pk = (r && r.publicKey) || hit[1].publicKey;
+    if (pk) { S.wallet = pk.toString(); S.provider = hit[1]; if (!qw) { $("cardInput").value = S.wallet; showCard(S.wallet); } load(); }
+  } catch {}
+})();
+</script>
+</body>
+</html>
